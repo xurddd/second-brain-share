@@ -1,31 +1,31 @@
 filters:
   and:
-    - file.inFolder("Knowledge")
+    - file.inFolder("03 Learning/Knowledge")
     - file.ext == "md"
     - note.type == "knowledge"
-    - note.intent == "learn"
 properties:
   file.name:
     displayName: Concept
-  note.learning_status:
-    displayName: Status
-  note.last_evidence:
-    displayName: Last Evidence
   note.areas:
     displayName: Areas
+  note.learning_status:
+    displayName: Status
+  note.intent:
+    displayName: Intent
+  note.last_evidence:
+    displayName: Last Evidence
   note.updated:
     displayName: Updated
 views:
   - type: table
-    name: To Practice
+    name: Knowledge
     sort:
-      - property: note.last_evidence
-        direction: ASC
       - property: note.updated
-        direction: ASC
+        direction: DESC
     order:
       - file.name
-      - note.learning_status
-      - note.last_evidence
       - note.areas
+      - note.learning_status
+      - note.intent
+      - note.last_evidence
       - note.updated

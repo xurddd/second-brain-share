@@ -15,6 +15,7 @@
     "scope": "text",
     "role": "text",
     "project": "text",
+    "done": "checkbox",
     "status": "text",
     "priority": "text",
     "due_date": "date",

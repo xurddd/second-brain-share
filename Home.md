@@ -1,15 +1,39 @@
-# Home
+---
+cssclasses:
+  - dashboard
+---
 
-[[System/Tasks.base|All Tasks]] · [[System/Projects.base|Projects & Ideas]] · [[System/To Practice.base|To Practice]] · [[System/Knowledge.base|Knowledge]] · [[System/Sources.base|Sources]] · [[System/Profile|My Profile]] · [[USER-GUIDE|User Guide]]
+# Command Center
 
-## In Focus (max 3)
+> [!nav]
+> [[99 System/Tasks.base#Board|📋 Full Board]] [[99 System/Tasks.base#In Focus|🎯 In Focus Only]] [[99 System/Tasks.base#Completed|✅ Completed]] [[99 System/Projects.base#All|🗂️ All Projects]] [[99 System/Knowledge.base|📚 Knowledge]] [[99 System/Sources.base|🔖 Sources]] [[USER-GUIDE|📖 Guide]]
 
-![[System/Tasks.base]]
+## 💼 Professional
 
-## Active Projects
+### Work Tasks
 
-![[System/Projects.base]]
+![[99 System/Tasks.base#Professional]]
 
-## To Practice
+### Work Projects
 
-![[System/To Practice.base]]
+![[99 System/Projects.base#Professional]]
+
+---
+
+## ⚡ Personal & Learning
+
+### Personal & Study Tasks
+
+![[99 System/Tasks.base#Personal]]
+
+### Active Personal Projects
+
+![[99 System/Projects.base#Personal]]
+
+### Ideas & Upcoming Fronts
+
+![[99 System/Projects.base#Ideas]]
+
+### To Practice
+
+![[99 System/To Practice.base#To Practice]]

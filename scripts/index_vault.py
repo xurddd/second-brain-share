@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an idempotent compact JSON index at System/Index.json.
+"""Generate an idempotent compact JSON index at 99 System/Index.json.
 
 Only rewrites the index when its serialized content changes, avoiding
 unnecessary sync churn (e.g. Obsidian Sync). Zero third-party dependencies.
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from verify_vault import parse_frontmatter, strip_non_navigable
 
-INDEXED_FOLDERS = ("Tasks", "Projects", "Knowledge", "Sources", "Daily", "Inbox")
+INDEXED_ROOTS = ("01 Professional", "02 Personal", "03 Learning", "04 Daily", "05 Inbox")
 MAX_SUMMARY_CHARS = 240
 
 
@@ -45,6 +45,12 @@ def extract_links(text: str) -> list[str]:
     return links
 
 
+def logical_folder(rel: Path) -> str:
+    if len(rel.parts) >= 3 and rel.parts[0] in ("01 Professional", "02 Personal", "03 Learning"):
+        return f"{rel.parts[0]}/{rel.parts[1]}"
+    return rel.parts[0]
+
+
 def build_index(root: Path) -> dict[str, object]:
     entries: list[dict[str, object]] = []
     files = sorted(
@@ -52,17 +58,18 @@ def build_index(root: Path) -> dict[str, object]:
         for p in root.rglob("*.md")
         if p.is_file()
         and not any(part.startswith(".") for part in p.relative_to(root).parts)
-        and p.relative_to(root).parts[0] in INDEXED_FOLDERS
+        and p.relative_to(root).parts[0] in INDEXED_ROOTS
     )
 
     for p in files:
-        rel = p.relative_to(root).as_posix()
+        rel_path = p.relative_to(root)
+        rel = rel_path.as_posix()
         txt = p.read_text(encoding="utf-8")
         fm, _ = parse_frontmatter(txt)
         fm = fm or {}
         entry: dict[str, object] = {
             "path": rel,
-            "folder": p.relative_to(root).parts[0],
+            "folder": logical_folder(rel_path),
             "title": p.stem,
             "type": fm.get("type", ""),
             "summary": extract_summary(txt),
@@ -74,6 +81,7 @@ def build_index(root: Path) -> dict[str, object]:
             "scope",
             "role",
             "project",
+            "done",
             "status",
             "priority",
             "due_date",
@@ -92,13 +100,13 @@ def build_index(root: Path) -> dict[str, object]:
         entries.append(entry)
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "count": len(entries),
         "notes": entries,
     }
 
 
-def write_index_if_changed(root: Path, output_rel: Path = Path("System/Index.json")) -> tuple[bool, int]:
+def write_index_if_changed(root: Path, output_rel: Path = Path("99 System/Index.json")) -> tuple[bool, int]:
     data = build_index(root)
     serialized = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     out_path = root / output_rel
@@ -115,7 +123,7 @@ def main() -> int:
     args = parser.parse_args()
     changed, count = write_index_if_changed(args.root.resolve())
     status = "updated" if changed else "unchanged"
-    print(f"System/Index.json {status} ({count} notes indexed).")
+    print(f"99 System/Index.json {status} ({count} notes indexed).")
     return 0
 
 

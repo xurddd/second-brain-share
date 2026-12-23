@@ -1,0 +1,102 @@
+filters:
+  and:
+    - or:
+        - file.inFolder("01 Professional/Projects")
+        - file.inFolder("02 Personal/Projects")
+        - file.inFolder("02 Personal/Ideas")
+    - file.ext == "md"
+    - note.type == "project"
+    - note.role != "application"
+formulas:
+  scope_badge: 'if(scope == "work", "💼 Work", if(scope == "study", "📚 Study", if(scope == "personal", "⚡ Personal", scope)))'
+  status_badge: 'if(project_status == "active", "🚀 Active", if(project_status == "idea", "💡 Idea", if(project_status == "paused", "⏸️ Paused", if(project_status == "closed", "✅ Closed", project_status))))'
+properties:
+  file.name:
+    displayName: Project
+  note.scope:
+    displayName: Scope
+  note.project_status:
+    displayName: Status
+  note.areas:
+    displayName: Areas
+  note.updated:
+    displayName: Updated
+  formula.scope_badge:
+    displayName: Type
+  formula.status_badge:
+    displayName: Phase
+views:
+  - type: cards
+    name: Active
+    cardSize: 280
+    filters:
+      and:
+        - note.project_status == "active"
+    sort:
+      - property: note.updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.scope_badge
+      - note.areas
+      - note.updated
+  - type: cards
+    name: Professional
+    cardSize: 280
+    filters:
+      and:
+        - note.scope == "work"
+    sort:
+      - property: note.project_status
+        direction: ASC
+      - property: note.updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.status_badge
+      - note.areas
+      - note.updated
+  - type: cards
+    name: Personal
+    cardSize: 280
+    filters:
+      and:
+        - note.scope != "work"
+        - note.project_status != "idea"
+    sort:
+      - property: note.project_status
+        direction: ASC
+      - property: note.updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.scope_badge
+      - note.areas
+      - note.updated
+  - type: cards
+    name: Ideas
+    cardSize: 280
+    filters:
+      and:
+        - note.project_status == "idea"
+    sort:
+      - property: note.updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.scope_badge
+      - note.areas
+      - note.updated
+  - type: table
+    name: All
+    sort:
+      - property: note.project_status
+        direction: ASC
+      - property: note.updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.status_badge
+      - formula.scope_badge
+      - note.areas
+      - note.updated

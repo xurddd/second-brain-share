@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Zero-dependency structural verifier for Second Brain.
+"""Zero-dependency structural verifier for Second Brain (01-99 domain architecture).
 
-Read-only: checks wikilinks, anchors, frontmatter schema, task WIP limits,
-and normalized area consistency without relying on Git or third-party packages.
+Read-only: inspects wikilinks, anchors, frontmatter schema, task WIP limits,
+domain/folder consistency, and normalized area consistency without external packages.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-CONTENT_FOLDERS = ("Sources", "Knowledge", "Projects", "Tasks")
 VALID_SCOPES = {"study", "work", "personal"}
 VALID_STATES = {
     "source": ("source_status", {"pending", "in_progress", "paused", "consulted", "completed"}),
@@ -29,6 +28,23 @@ VALID_STATES = {
 VALID_PRIORITIES = {"P1", "P2", "P3"}
 VALID_INTENT = {"reference", "learn"}
 MAX_FOCUS_TASKS = 3
+
+# Maps (top_folder, subfolder) -> expected `type`
+TYPED_BUCKETS: dict[tuple[str, str], str] = {
+    ("01 Professional", "Projects"): "project",
+    ("01 Professional", "Tasks"): "task",
+    ("02 Personal", "Projects"): "project",
+    ("02 Personal", "Ideas"): "project",
+    ("02 Personal", "Tasks"): "task",
+    ("03 Learning", "Knowledge"): "knowledge",
+    ("03 Learning", "Sources"): "source",
+}
+
+
+def expected_type_for_path(rel: Path) -> str | None:
+    if len(rel.parts) >= 3:
+        return TYPED_BUCKETS.get((rel.parts[0], rel.parts[1]))
+    return None
 
 
 def strip_quotes(value: str) -> str:
@@ -158,7 +174,7 @@ def verify(root: Path) -> tuple[list[str], list[str], int]:
         fm, _ = parse_frontmatter(txt)
         parsed_notes[p] = (fm, txt)
         rel = p.relative_to(root)
-        if rel.parts[0] == "Projects" and fm and fm.get("role") != "application":
+        if expected_type_for_path(rel) == "project" and fm and fm.get("role") != "application":
             project_entries.add(p.stem.casefold())
 
     area_variants: dict[str, set[str]] = defaultdict(set)
@@ -166,7 +182,7 @@ def verify(root: Path) -> tuple[list[str], list[str], int]:
 
     for p in md_files:
         rel = p.relative_to(root)
-        is_template = rel.parts[:2] == ("System", "Templates")
+        is_template = rel.parts[:2] == ("99 System", "Templates")
         fm, txt = parsed_notes[p]
 
         body = strip_non_navigable(txt)
@@ -206,7 +222,10 @@ def verify(root: Path) -> tuple[list[str], list[str], int]:
         if not is_template and "{{" in body:
             errors.append(f"{rel}: unresolved template variables")
 
-        if rel.parts[0] not in CONTENT_FOLDERS:
+        expected_type = expected_type_for_path(rel)
+        if expected_type is None:
+            if len(rel.parts) == 2 and rel.parts[0] in ("01 Professional", "02 Personal", "03 Learning"):
+                warnings.append(f"{rel}: loose note at root of {rel.parts[0]}/; place inside a subfolder")
             continue
 
         fm_fresh, duplicates = parse_frontmatter(txt)
@@ -215,13 +234,6 @@ def verify(root: Path) -> tuple[list[str], list[str], int]:
             continue
         if duplicates:
             errors.append(f"{rel}: duplicate properties: {', '.join(duplicates)}")
-
-        expected_type = {
-            "Sources": "source",
-            "Knowledge": "knowledge",
-            "Projects": "project",
-            "Tasks": "task",
-        }[rel.parts[0]]
 
         if fm_fresh.get("type") != expected_type:
             errors.append(f"{rel}: type must be {expected_type}")
@@ -260,8 +272,27 @@ def verify(root: Path) -> tuple[list[str], list[str], int]:
                     warnings.append(f"{rel}: demonstrated without last_evidence date")
 
         if expected_type == "project":
-            if fm_fresh.get("scope") not in VALID_SCOPES:
-                errors.append(f"{rel}: invalid scope ({fm_fresh.get('scope')!r})")
+            scope = fm_fresh.get("scope")
+            if scope not in VALID_SCOPES:
+                errors.append(f"{rel}: invalid scope ({scope!r})")
+            else:
+                if rel.parts[0] == "01 Professional" and scope != "work":
+                    errors.append(
+                        f"{rel}: project in 01 Professional/ must have scope: work (got {scope!r})"
+                    )
+                elif rel.parts[0] == "02 Personal" and scope == "work":
+                    errors.append(f"{rel}: project in 02 Personal/ cannot have scope: work")
+                if fm_fresh.get("role") != "application":
+                    in_ideas = rel.parts[:2] == ("02 Personal", "Ideas")
+                    proj_status = fm_fresh.get("project_status")
+                    if in_ideas and proj_status != "idea":
+                        warnings.append(
+                            f"{rel}: project in 02 Personal/Ideas/ has project_status: {proj_status!r}; move to 02 Personal/Projects/"
+                        )
+                    elif rel.parts[:2] == ("02 Personal", "Projects") and proj_status == "idea":
+                        warnings.append(
+                            f"{rel}: personal/study idea outside 02 Personal/Ideas/"
+                        )
             if fm_fresh.get("role") == "application":
                 parent_proj = str(fm_fresh.get("project", "")).strip()
                 if not parent_proj:
@@ -272,17 +303,42 @@ def verify(root: Path) -> tuple[list[str], list[str], int]:
         if expected_type == "task":
             if fm_fresh.get("priority") not in VALID_PRIORITIES:
                 errors.append(f"{rel}: invalid priority ({fm_fresh.get('priority')!r})")
-            if fm_fresh.get("scope") not in VALID_SCOPES:
-                errors.append(f"{rel}: invalid scope ({fm_fresh.get('scope')!r})")
+            scope = fm_fresh.get("scope")
+            if scope not in VALID_SCOPES:
+                errors.append(f"{rel}: invalid scope ({scope!r})")
+            else:
+                if rel.parts[0] == "01 Professional" and scope != "work":
+                    errors.append(
+                        f"{rel}: task in 01 Professional/Tasks/ must have scope: work (got {scope!r})"
+                    )
+                elif rel.parts[0] == "02 Personal" and scope == "work":
+                    errors.append(f"{rel}: task in 02 Personal/Tasks/ cannot have scope: work")
+            raw_done_flag = fm_fresh.get("done", "")
+            done_flag: bool | None = None
+            if raw_done_flag != "":
+                norm_done = str(raw_done_flag).strip().casefold()
+                if norm_done == "true":
+                    done_flag = True
+                elif norm_done == "false":
+                    done_flag = False
+                else:
+                    errors.append(f"{rel}: done must be boolean true/false ({raw_done_flag!r})")
             raw_due = fm_fresh.get("due_date", "")
             if raw_due != "" and parse_iso_date(raw_due) is None:
                 errors.append(f"{rel}: due_date is not a valid ISO date")
             raw_done = fm_fresh.get("completed_at", "")
             if raw_done != "" and parse_iso_date(raw_done) is None:
                 errors.append(f"{rel}: completed_at is not a valid ISO date")
-            if fm_fresh.get("status") == "done" and raw_done == "":
+            status = fm_fresh.get("status")
+            if done_flag is True and status != "done":
+                warnings.append(
+                    f"{rel}: manually ticked done: true; needs reconciliation to status: done and completed_at"
+                )
+            elif status == "done" and done_flag is False:
+                warnings.append(f"{rel}: status: done but done: false")
+            if status == "done" and raw_done == "":
                 warnings.append(f"{rel}: done task missing completed_at date")
-            if fm_fresh.get("status") == "in_focus":
+            if status == "in_focus" and done_flag is not True:
                 focus_tasks.append(rel)
 
     if len(focus_tasks) > MAX_FOCUS_TASKS:
@@ -296,7 +352,7 @@ def verify(root: Path) -> tuple[list[str], list[str], int]:
             warnings.append(f"Inconsistent area variants ({norm_area}): {', '.join(sorted(variants))}")
 
     for name, paths in by_name.items():
-        notes = [p for p in paths if p.suffix == ".md" and p.relative_to(root).parts[0] in CONTENT_FOLDERS]
+        notes = [p for p in paths if p.suffix == ".md" and expected_type_for_path(p.relative_to(root)) is not None]
         if len(notes) > 1:
             warnings.append("Duplicate title: " + ", ".join(str(p.relative_to(root)) for p in notes))
 

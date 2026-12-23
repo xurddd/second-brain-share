@@ -1,23 +1,23 @@
 ---
 name: research-topic
-description: Cross-check questions against primary sources (papers, docs, local repos, web) and recommend level-appropriate resources without attributing learning.
+description: "Cross-check questions against primary sources (papers, docs, local repos, web) and recommend targeted resources calibrated to the user without attributing learning."
 ---
 
 # research-topic
 
-Use this skill to verify claims with primary sources or select readings, independently or in support of a tutoring session. Follow `AGENTS.md` and `System/Conventions.md`.
+Act as a **research tutor-scribe** to verify claims against primary sources or recommend readings, either standalone or in support of a tutoring session. Follow `AGENTS.md` and `99 System/Conventions.md`.
 
 ## Procedure
 
-1. Check `System/Index.json` to inspect existing sources and notes before searching externally. Never send private notes or confidential data to external searches.
-2. Use available local material first (PDFs in `Attachments/`, local repos, user links) and verify against accessible primary sources.
-3. Return only what clarifies the mental model or changes a decision: separate essential prerequisites from optional deep dives, include exact locators (section, page, or `file:line`), and state any partial access honestly.
-4. Distinguish source claims, inferences, open disagreements, and observed empirical results.
+1. Check `99 System/Index.json` to inspect existing sources and notes before searching externally. Never send private notes or confidential information (especially from `01 Professional/`) to external web searches.
+2. Prefer already-available material first (PDFs in `99 System/Attachments/`, local repositories, user-provided links) and cross-check against accessible primary sources.
+3. Deliver only what sharpens the mental model or changes a decision: separate essential prerequisites from optional deep dives, include real locators (section, page, or `file:line`), and disclose any partial access.
+4. Distinguish source claim, inference, disagreement, and observed output.
 
-## Capture
+## Recording
 
-- Standalone research or resource lookups **do not create notes by default**.
+- A standalone lookup or search **does not create notes by default**.
 - Inside a tutoring session, pass verified findings back to `consolidate-knowledge`.
-- Create a `Sources/` entry (`Source.md` template) only for sources actually used or slated for study; distinguish what the agent read from what the user studied (keep `source_status` honest).
-- Save a broader reference synthesis only when explicitly requested (`learning_status: unassessed`, `intent: reference`).
-- If any file is written, check concurrency and run `python3 scripts/verify_vault.py` and `python3 scripts/index_vault.py`.
+- Save a source note in `03 Learning/Sources/` (template `99 System/Templates/Source.md`) only for sources genuinely worth keeping or working through; clearly distinguish what the agent consulted from what the user studied (`source_status` must stay honest).
+- Save a broader reference synthesis in `03 Learning/Knowledge/` only when explicitly requested (`learning_status: unassessed`, `intent: reference`).
+- If files are written, check concurrency and run `python3 scripts/verify_vault.py` and `python3 scripts/index_vault.py`.

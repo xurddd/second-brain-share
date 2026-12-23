@@ -1,6 +1,6 @@
 filters:
   and:
-    - file.inFolder("Sources")
+    - file.inFolder("03 Learning/Sources")
     - file.ext == "md"
     - note.type == "source"
 properties:

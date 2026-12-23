@@ -1,0 +1,38 @@
+filters:
+  and:
+    - file.inFolder("03 Learning/Knowledge")
+    - file.ext == "md"
+    - note.type == "knowledge"
+    - note.intent == "learn"
+formulas:
+  status_badge: 'if(learning_status == "demonstrated", "✅ Demonstrated", if(learning_status == "in_progress", "🏋️ In Progress", if(learning_status == "self_reported", "💬 Self-Reported", if(learning_status == "unassessed", "🌱 Unassessed", learning_status))))'
+  recency: 'if(last_evidence, if((today() - last_evidence).days.round() == 0, "Today", (today() - last_evidence).days.round() + "d ago"), "No evidence yet")'
+properties:
+  file.name:
+    displayName: Concept
+  note.learning_status:
+    displayName: Status
+  note.last_evidence:
+    displayName: Last Evidence
+  note.areas:
+    displayName: Areas
+  note.updated:
+    displayName: Updated
+  formula.status_badge:
+    displayName: Level
+  formula.recency:
+    displayName: Review
+views:
+  - type: table
+    name: To Practice
+    sort:
+      - property: note.last_evidence
+        direction: ASC
+      - property: note.updated
+        direction: ASC
+    order:
+      - file.name
+      - formula.status_badge
+      - formula.recency
+      - note.last_evidence
+      - note.areas

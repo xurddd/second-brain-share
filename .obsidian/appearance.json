@@ -1,0 +1,9 @@
+{
+  "cssTheme": "Minimal",
+  "showRibbon": true,
+  "enabledCssSnippets": [
+    "second-brain-ui"
+  ],
+  "accentColor": "#7aa2f7",
+  "baseFontSize": 16
+}

@@ -1,12 +1,12 @@
 # User Guide — Second Brain
 
-A unified, minimalist, tool-agnostic system to **think, study, execute projects, and retain reusable knowledge**. You reason, decide, and dictate; any AI agent compatible with `AGENTS.md` and `.agents/skills/` handles organizing, linking, and verifying the vault.
+A unified, minimalist, visual, and tool-agnostic system to **think, study, execute projects, and retain reusable knowledge**. You reason, decide, dictate, or tick checkboxes in Obsidian; any AI agent compatible with `AGENTS.md` and `.agents/skills/` handles organizing, syncing, human-first formatting, and verifying the vault.
 
-Quick access: [[Home]] · [[System/Tasks.base|Tasks]] · [[System/Projects.base|Projects & Ideas]] · [[System/To Practice.base|To Practice]] · [[System/Knowledge.base|Knowledge]] · [[System/Sources.base|Sources]] · [[System/Profile|My Profile]].
+Quick access: [[Home]] · [[99 System/Tasks.base#Board|Tasks Board]] · [[99 System/Projects.base#All|All Projects]] · [[99 System/To Practice.base|To Practice]] · [[99 System/Knowledge.base|Knowledge]] · [[99 System/Sources.base|Sources]] · [[99 System/Profile|My Profile]].
 
 ---
 
-## 1. First Launch: Fill Out Your About Me (`System/Profile.md`) by Voice
+## 1. First Launch: Fill Out Your About Me (`99 System/Profile.md`) by Voice
 
 Before using the vault daily, give the agent context about yourself so it calibrates depth, examples, and pacing accurately.
 
@@ -24,24 +24,23 @@ Before using the vault daily, give the agent context about yourself so it calibr
 ### Ready-to-Use Prompt
 Paste or say this right before your voice dictation:
 
-> *"Let's fill out my profile (`System/Profile.md`). I'm going to talk freely about myself; organize it clearly and concisely without assuming mastery in topics I didn't claim. Here goes: [your voice dictation]."*
+> *"Let's fill out my profile (`99 System/Profile.md`). I'm going to talk freely about myself; organize it clearly and concisely without assuming mastery in topics I didn't claim. Here goes: [your voice dictation]."*
 
-The agent will trigger the `setup-profile` skill, update [[System/Profile|System/Profile.md]], and only ask 2–3 brief follow-ups if something helpful is missing. You can update it anytime as your goals evolve.
+The agent will trigger the `setup-profile` skill, update [[99 System/Profile|99 System/Profile.md]], and only ask 2–3 brief follow-ups if something helpful is missing. You can update it anytime as your goals evolve.
 
 ---
 
-## 2. Quick System Map
+## 2. Quick System Map (01–99 Architecture)
 
 | Location | Purpose |
 | --- | --- |
-| [[Home]] | **Command center:** single screen showing your focus (max 3 tasks), active projects, and concepts to practice. |
-| `Tasks/` + [[System/Tasks.base\|Tasks]] | Outcome tasks with priority (`P1`/`P2`/`P3`), status, linked project, and inline-editable due dates. |
-| `Daily/` | Lightweight chronological log in one file per month (`YYYY-MM.md`). Only records days with real input. |
-| `Projects/` + [[System/Projects.base\|Projects]] | Active projects, goal-driven studies, and ideas (separate `Active` / `Ideas` tabs). |
-| `Knowledge/` + [[System/Knowledge.base\|Knowledge]] | Standalone reusable concepts split by `intent` (`reference` vs. `learn`) and real evidence. |
-| `Sources/` + [[System/Sources.base\|Sources]] | Papers, books, courses, articles, and repos with provenance and real progress. |
-| `Inbox/` | Quick ambiguous captures that do not yet fit elsewhere. |
-| `Attachments/` | PDFs and selective photos of handwritten notes or diagrams (`YYYY-MM-DD-topic.jpg`). |
+| [[Home]] | **Visual Command Center:** split physically into **💼 Professional** (cyan cards) and **⚡ Personal & Learning** (violet cards, amber ideas, and `To Practice` table). |
+| `01 Professional/` | Everything work-related (`scope: work`): `Projects/`, `Tasks/` (1-click `✓` checkbox + priority/timeline), and `Info/` (team, 1:1s, stakeholders, processes). |
+| `02 Personal/` | Personal & study domain (`scope: personal \| study`): `Projects/`, `Ideas/` (not yet started, `project_status: idea`), and `Tasks/`. |
+| `03 Learning/` | Lifelong portable brain: `Knowledge/` (standalone concepts split by `intent` and real evidence) and `Sources/` (papers, books, courses, repos). |
+| `04 Daily/` | Unified monthly chronological log (`YYYY-MM.md`). Only records days with real input. |
+| `05 Inbox/` | Quick ambiguous captures that do not yet fit elsewhere. |
+| `99 System/` | `Conventions.md`, `Profile.md`, `Index.json`, `Templates/`, `Attachments/` (`YYYY-MM-DD-topic.jpg`), and all 5 `.base` views. |
 
 **Healthy boundary:** put real **outcome tasks** tied to work, studies, or projects here. Time-specific reminders and errands (*"call dentist at 5 PM"*) belong in your reminders or calendar app.
 
@@ -54,17 +53,17 @@ No slash commands, templates, or skill names to memorize. Open your agent in the
 ### A. Daily Dump / End-of-Day Update (`process-daily-dump`)
 > *"Today we finalized the API design for Project X, and we're waiting on the platform team to approve permissions. I need to prepare load tests before Friday (high priority). Also had an idea to build a personal finance visualizer. Update everything."*
 
-What happens: logs a brief summary in `Daily/YYYY-MM.md`, updates Project X, creates the task in `Tasks/` (with `due_date` and `priority: P1`), and captures the idea in `Projects/` with `project_status: idea`.
+What happens: logs a brief summary in `04 Daily/YYYY-MM.md`, updates Project X in `01 Professional/Projects/`, creates the task in `01 Professional/Tasks/` (with `due_date`, `priority: P1`, and `done: false`), ensures the project embeds its live task table, captures the idea in `02 Personal/Ideas/` with `project_status: idea`, and reconciles any `✓` checkboxes you ticked manually in Obsidian.
 
 ### B. Guided Tutoring (`consolidate-knowledge`)
 > *"I want to understand how gradient descent works using this chapter and my notes; teach me block by block at a practical level."*
 
-What happens: reads saved context, proposes a short dependency-ordered roadmap, teaches conversationally, corrects misconceptions, and selectively saves durable notes in `Knowledge/`, `Sources/`, or `Projects/`.
+What happens: reads saved context, proposes a short dependency-ordered roadmap, teaches conversationally, corrects misconceptions, and selectively saves durable notes in `03 Learning/Knowledge/` and `03 Learning/Sources/`.
 
 ### C. Active Recall & Practice (`review-knowledge`)
 > *"Quiz me on one of the concepts from my To Practice list."*
 
-What happens: checks [[System/To Practice.base|To Practice]] (sorted by oldest `last_evidence`), asks a concrete question without revealing the answer, evaluates your attempt, and logs dated evidence.
+What happens: checks [[99 System/To Practice.base|To Practice]] (sorted by oldest `last_evidence`), asks a concrete question without revealing the answer, evaluates your attempt, and logs dated evidence.
 
 ### D. Research Without Hoarding (`research-topic`)
 > *"Compare PostgreSQL vs. DuckDB for local analytics using primary sources and tell me what to benchmark first. Don't save notes yet."*
@@ -74,33 +73,37 @@ What happens: cross-checks accessible sources and explains trade-offs and limits
 ### E. Projects, Decisions & Ideas (`track-project`)
 > *"Log that in Project X we ruled out Option A due to maintenance overhead and chose Option B; if p95 latency stays above 200 ms after two weeks, we'll revisit."*
 
-What happens: updates the project note separating hypotheses, actual decisions, and verification criteria.
+What happens: updates the project note in human-first format (status callout at the top, open questions, narrative context, and decision cards separating hypotheses, rejected options, and verification criteria).
 
 ### F. Regaining Clarity (`review-pulse`)
 > *"How am I doing overall? Help me refocus."*
 
-What happens: scans `Tasks/`, `Projects/`, recent `Daily/`, and `To Practice` to surface WIP overload, stale blockers, stalled projects, and 2–3 clear focus decisions.
+What happens: scans `01 Professional/`, `02 Personal/`, recent `04 Daily/`, and `03 Learning/` to surface WIP overload, stale blockers, manual task checkoffs awaiting sync, stalled projects, and 2–3 clear focus decisions.
 
 ### When NOT to Save
 Say **"just chatting"** or **"don't save this session"** and the agent will not modify any files.
 
 ---
 
-## 4. Reading & Editing in Obsidian
+## 4. Visual UX & Editing in Obsidian
 
-1. **Pin or bookmark [[Home]]:** open Obsidian and immediately see your In Focus tasks, active projects, and concepts due for practice.
-2. **In [[System/Tasks.base|Tasks]]:**
-   - Switch tabs along the top bar: `In Focus` · `Active` · `By Project` · `Waiting` · `Completed`.
-   - Click any cell directly to update `status`, `priority` (`P1`/`P2`/`P3`), or pick `due_date` from Obsidian's native calendar picker.
-   - Setting a task to `done` automatically removes it from active tabs and moves it to `Completed`.
-3. **In [[System/Projects.base|Projects]]:** switch between `Active`, `Ideas`, and `All`.
+1. **Pre-wired Obsidian UI (`.obsidian/`):**
+   - The `.obsidian/snippets/second-brain-ui.css` stylesheet is already enabled in `.obsidian/appearance.json` with a **60-30-10** ergonomic palette, domain color coding (cyan for Professional, violet for Personal, amber for Ideas, emerald for Learning), generous reading width (`66rem` notes / `78rem` dashboard), and quiet hover-only Base toolbars.
+   - Install the **Minimal** theme in *Settings → Appearance → Themes* for the exact intended look (and optionally the **Homepage** community plugin pointed at `Home` to auto-open your Command Center on startup).
+2. **Bidirectional 1-click tasks ([[Home]] and [[99 System/Tasks.base|Tasks]]):**
+   - Click the `✓` checkbox (`done`) on any card or table row to complete a task immediately — it vanishes from active views, frees up your WIP slot, and moves to `Completed`.
+   - Next time you talk to your agent, it automatically reconciles `status: done` + `completed_at` and logs significant completions to `04 Daily/` and the linked project.
+   - Click any table cell directly to update `status`, `priority` (`P1`/`P2`/`P3`), or pick `due_date` from Obsidian's native calendar picker.
+3. **Human-first projects ([[99 System/Projects.base|Projects]]):**
+   - Switch between `Active`, `Professional`, `Personal`, `Ideas`, and `All`.
+   - Every active project opens with a cyan `[!abstract]` Current State banner, conditional live tasks (`![[99 System/Tasks.base#For Project]]`, only when open tasks exist), amber `[!question]` risks, and indigo `[!todo]` roadmap — before narrative context and emerald `[!tip]` decision cards.
 4. **Quick jump:** press `Cmd+O` (or `Ctrl+O`) to open any note by title or alias.
 
 ---
 
 ## 5. Handwritten Notes & Learning States
 
-- **Photos / notebooks:** attach a photo only when it captures a derivation, diagram, or revealing mistake (*"Check this notebook photo and point out the first unjustified step without solving the whole thing"*).
+- **Photos / notebooks:** attach a photo in `99 System/Attachments/` only when it captures a derivation, diagram, or revealing mistake (*"Check this notebook photo and point out the first unjustified step without solving the whole thing"*).
 - **Learning states (`learning_status`):**
   - `unassessed`: explained or saved for reference, not yet tested.
   - `self_reported`: you state you understand it, without an observed check.
@@ -119,4 +122,4 @@ Say **"just chatting"** or **"don't save this session"** and the agent will not 
   ```
 - **Optional terminal shortcut (macOS/Linux zsh):** install the `sb` shortcut with `python3 scripts/install_access.py` to jump straight into your vault folder from any terminal.
 - **Backups & sync:** Obsidian's native `File Recovery` is enabled; pair this folder with **Obsidian Sync**, iCloud/Syncthing, or a private Git repo for backups.
-- **Privacy:** never store credentials, API keys, or confidential company documents without explicit authorization; anonymize client names and sensitive metrics in work notes.
+- **Privacy:** never store credentials, API keys, or confidential company documents without explicit authorization; anonymize client names and sensitive metrics in `01 Professional/` notes.

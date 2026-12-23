@@ -1,0 +1,863 @@
+/* ==========================================================================
+   Second Brain UI — Ergonomic 60-30-10 Semantic Visual System
+   Engine: Minimal (v8.2+) + Obsidian 1.12 Bases
+   Philosophy: Pre-attentive hierarchy without neon fatigue (WCAG AA/AAA)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Layout, Reading Measure & Rhythm
+   -------------------------------------------------------------------------- */
+body {
+  --line-width: 66rem;
+  --file-line-width: 66rem;
+  --line-width-wide: 76rem;
+  --max-width: 88%;
+  --line-height-normal: 1.66;
+  --p-spacing: 0.92rem;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --bases-toolbar-opacity: 0;
+}
+
+.dashboard,
+.markdown-preview-view.dashboard,
+.markdown-source-view.dashboard {
+  --line-width: 78rem;
+  --file-line-width: 78rem;
+  --max-width: 100%;
+  --container-table-width: 100%;
+  --container-dataview-table-width: 100%;
+  --container-table-max-width: 100%;
+  --container-table-margin: 0;
+  --bases-embed-width: 100%;
+  --bases-embed-transform: none;
+  --bases-cards-embed-padding: 0;
+}
+
+/* Keep the Home dashboard clean: hide redundant frontmatter & filename title */
+body .markdown-source-view.dashboard .metadata-container,
+body .markdown-preview-view.dashboard .metadata-container,
+body .markdown-source-view.dashboard .inline-title,
+body .markdown-preview-view.dashboard .inline-title {
+  display: none !important;
+}
+
+/* Unified horizontal rhythm: sizer provides outer margin; inner content & embeds align 1:1 */
+.markdown-preview-view.dashboard .markdown-preview-sizer,
+.markdown-source-view.dashboard .cm-sizer {
+  padding-inline: clamp(28px, 4.5vw, 64px) !important;
+  padding-top: 22px !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. 60-30-10 Ergonomic Palette (Dark Mode — Slate Indigo)
+   60% Low-glare cool slate surfaces | 30% Calibrated typography | 10% Semantics
+   -------------------------------------------------------------------------- */
+body.theme-dark {
+  --accent-h: 221;
+  --accent-s: 89%;
+  --accent-l: 72%;
+
+  /* 60% Surfaces (clear figure-ground separation, zero pure-black halation) */
+  --bg1: #151821;
+  --bg2: #10131a;
+  --bg3: #222736;
+  --ui1: #2a3144;
+  --ui2: #364059;
+  --ui3: #4a5778;
+
+  --background-primary: #151821;
+  --background-primary-alt: #1a1e2a;
+  --background-secondary: #10131a;
+  --background-secondary-alt: #131722;
+  --background-table-rows: #1b202d;
+  --background-modifier-border: #2a3144;
+  --background-modifier-border-hover: #3c4763;
+  --background-modifier-border-focus: #7aa2f7;
+  --background-modifier-hover: rgba(122, 162, 247, 0.11);
+  --background-modifier-active-hover: rgba(122, 162, 247, 0.16);
+  --active-line-bg: rgba(122, 162, 247, 0.055);
+  --titlebar-background: #10131a;
+  --titlebar-background-focused: #10131a;
+  --ribbon-background: #10131a;
+
+  /* 30% Typography (WCAG AAA body, AA muted) */
+  --tx1: #e2e8f4;
+  --tx2: #9aa6bf;
+  --tx3: #6c7791;
+  --tx4: #7ee0b8;
+  --ax1: #7aa2f7;
+  --ax2: #a5c4ff;
+  --ax3: #5d87e6;
+
+  --text-normal: #e2e8f4;
+  --text-muted: #9aa6bf;
+  --text-faint: #6c7791;
+  --text-accent: #7aa2f7;
+  --text-accent-hover: #a5c4ff;
+  --link-color: #7aa2f7;
+  --link-color-hover: #a5c4ff;
+  --link-external-color: #7dcfff;
+  --link-external-color-hover: #a9e2ff;
+  --link-unresolved-color: #f38ba8;
+  --link-unresolved-opacity: 0.82;
+
+  /* Typographic chromatic cues (pre-attentive scanning) */
+  --inline-title-color: #f4f7ff;
+  --h1-color: #f4f7ff;
+  --h2-color: #89b4fa;
+  --h3-color: #7dcfff;
+  --h4-color: #c4a7ff;
+  --h5-color: #9aa6bf;
+  --h6-color: #8492ad;
+
+  --bold-color: #f5d387;
+  --text-bold: #f5d387;
+  --italic-color: #c9b8ff;
+  --text-italic: #c9b8ff;
+  --code-normal: #7ee0b8;
+  --code-background: rgba(126, 224, 184, 0.10);
+  --sb-code-border: rgba(126, 224, 184, 0.22);
+  --sb-codeblock-bg: #10131b;
+
+  /* 10% Core semantic spectrum (overrides Minimal's desaturated defaults) */
+  --color-red: #fb7185;
+  --color-red-rgb: 251, 113, 133;
+  --color-orange: #f59e0b;
+  --color-orange-rgb: 245, 158, 11;
+  --color-yellow: #f5d387;
+  --color-yellow-rgb: 245, 211, 135;
+  --color-green: #34d399;
+  --color-green-rgb: 52, 211, 153;
+  --color-cyan: #38bdf8;
+  --color-cyan-rgb: 56, 189, 248;
+  --color-blue: #7aa2f7;
+  --color-blue-rgb: 122, 162, 247;
+  --color-purple: #c084fc;
+  --color-purple-rgb: 192, 132, 252;
+  --color-pink: #f472b6;
+  --color-pink-rgb: 244, 114, 182;
+
+  /* Interactive & tags/pills */
+  --checkbox-color: #34d399;
+  --checkbox-color-hover: #6ee7b7;
+  --checkbox-border-color: #4f5d7a;
+  --checkbox-border-color-hover: #34d399;
+  --list-marker-color: #7aa2f7;
+  --list-marker-color-hover: #a5c4ff;
+  --tag-color: #a8c7fa;
+  --tag-background: rgba(137, 180, 250, 0.14);
+  --tag-background-hover: rgba(137, 180, 250, 0.24);
+  --pill-color: #b4cdfa;
+  --pill-background: rgba(137, 180, 250, 0.13);
+  --pill-background-hover: rgba(137, 180, 250, 0.22);
+  --pill-border-color: rgba(137, 180, 250, 0.26);
+
+  /* Custom Second Brain component tokens */
+  --sb-card-bg: #1c202d;
+  --sb-card-hover: #222838;
+  --sb-card-border: #2e364c;
+  --sb-card-accent-top: rgba(122, 162, 247, 0.55);
+  --sb-h2-rule: rgba(137, 180, 250, 0.22);
+  --sb-table-head-bg: rgba(137, 180, 250, 0.08);
+  --sb-table-head-color: #9dc2ff;
+  --sb-nav-pill-bg: #212636;
+  --sb-shadow: 0 6px 20px rgba(0, 0, 0, 0.30);
+  --sb-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.40);
+}
+
+/* --------------------------------------------------------------------------
+   2b. Harmonized Light Mode (Daylight Paper)
+   -------------------------------------------------------------------------- */
+body.theme-light {
+  --accent-h: 221;
+  --accent-s: 83%;
+  --accent-l: 53%;
+
+  --bg1: #f8fafc;
+  --bg2: #f1f5f9;
+  --bg3: #e6ecf5;
+  --ui1: #dde4ef;
+  --ui2: #cbd5e1;
+  --ui3: #94a3b8;
+
+  --background-primary: #f8fafc;
+  --background-primary-alt: #f1f5f9;
+  --background-secondary: #f1f5f9;
+  --background-secondary-alt: #e8eef6;
+  --background-modifier-border: #dde4ef;
+  --background-modifier-hover: rgba(37, 99, 235, 0.07);
+
+  --tx1: #1e293b;
+  --tx2: #526075;
+  --tx3: #7f8ea3;
+  --ax1: #2563eb;
+  --ax2: #1d4ed8;
+  --ax3: #2563eb;
+
+  --text-normal: #1e293b;
+  --text-muted: #526075;
+  --text-faint: #7f8ea3;
+  --text-accent: #2563eb;
+  --text-accent-hover: #1d4ed8;
+  --link-color: #2563eb;
+  --link-color-hover: #1d4ed8;
+  --link-unresolved-color: #e11d48;
+
+  --inline-title-color: #0f172a;
+  --h1-color: #0f172a;
+  --h2-color: #1d4ed8;
+  --h3-color: #0e7490;
+  --h4-color: #6d28d9;
+
+  --bold-color: #9a3412;
+  --text-bold: #9a3412;
+  --italic-color: #6d28d9;
+  --text-italic: #6d28d9;
+  --code-normal: #0f766e;
+  --code-background: rgba(15, 118, 110, 0.08);
+  --sb-code-border: rgba(15, 118, 110, 0.20);
+  --sb-codeblock-bg: #f1f5f9;
+
+  --checkbox-color: #059669;
+  --checkbox-color-hover: #10b981;
+  --list-marker-color: #2563eb;
+  --tag-color: #1d4ed8;
+  --tag-background: rgba(37, 99, 235, 0.09);
+  --pill-color: #1e40af;
+  --pill-background: rgba(37, 99, 235, 0.08);
+  --pill-border-color: rgba(37, 99, 235, 0.20);
+
+  --sb-card-bg: #ffffff;
+  --sb-card-hover: #f8fbff;
+  --sb-card-border: #dce4f0;
+  --sb-card-accent-top: rgba(37, 99, 235, 0.55);
+  --sb-h2-rule: rgba(37, 99, 235, 0.18);
+  --sb-table-head-bg: rgba(37, 99, 235, 0.06);
+  --sb-table-head-color: #1e40af;
+  --sb-nav-pill-bg: #edf2fa;
+  --sb-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --sb-shadow-hover: 0 6px 18px rgba(15, 23, 42, 0.10);
+}
+
+/* --------------------------------------------------------------------------
+   3. Typographic Hierarchy & Pre-Attentive Emphasis (Reading + Live Preview)
+   -------------------------------------------------------------------------- */
+.markdown-rendered h1,
+.HyperMD-header-1,
+.inline-title {
+  color: var(--h1-color);
+  font-weight: 750;
+  letter-spacing: -0.028em;
+  margin-bottom: 0.55em;
+}
+
+.markdown-rendered h2,
+.HyperMD-header-2 {
+  color: var(--h2-color) !important;
+  font-weight: 680;
+  letter-spacing: -0.016em;
+  margin-top: 1.85em !important;
+  margin-bottom: 0.68em;
+  padding-bottom: 0.34em;
+  border-bottom: 1px solid var(--sb-h2-rule);
+}
+
+.markdown-rendered h3,
+.HyperMD-header-3 {
+  color: var(--h3-color) !important;
+  font-weight: 630;
+  margin-top: 1.35em !important;
+  margin-bottom: 0.45em;
+}
+
+.markdown-rendered h4,
+.HyperMD-header-4 {
+  color: var(--h4-color) !important;
+  font-weight: 600;
+  margin-top: 1.15em !important;
+  margin-bottom: 0.35em;
+}
+
+/* Warm bolds & lavender italics: fast keyword/term scanning */
+.markdown-rendered strong,
+.cm-s-obsidian .cm-strong {
+  color: var(--bold-color);
+  font-weight: 680;
+}
+
+.markdown-rendered em,
+.cm-s-obsidian .cm-em {
+  color: var(--italic-color);
+}
+
+/* Inline code pills (dates, file paths, parameters, properties) */
+.markdown-rendered :not(pre) > code,
+.cm-s-obsidian span.cm-inline-code:not(.cm-formatting) {
+  color: var(--code-normal) !important;
+  background-color: var(--code-background) !important;
+  border: 1px solid var(--sb-code-border);
+  border-radius: 5px;
+  padding: 0.08em 0.38em;
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+/* Clean fenced code blocks & ASCII architecture diagrams */
+.markdown-rendered pre {
+  background-color: var(--sb-codeblock-bg) !important;
+  border: 1px solid var(--sb-card-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+/* Clean, quiet horizontal rules */
+.markdown-rendered hr {
+  border: none;
+  border-top: 1px solid var(--background-modifier-border);
+  opacity: 0.55;
+  margin: 1.75em 0;
+}
+
+/* Blockquotes */
+.markdown-rendered blockquote {
+  border-left: 3px solid var(--text-accent);
+  background-color: rgba(122, 162, 247, 0.06);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 16px;
+  margin: 1rem 0;
+}
+
+/* Property multi-select pills (areas, aliases) */
+.multi-select-pill {
+  background-color: var(--pill-background) !important;
+  color: var(--pill-color) !important;
+  border: 1px solid var(--pill-border-color);
+  border-radius: 999px !important;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   4. Bulletproof Semantic Callouts (Explicit per data-callout — zero IACVT)
+   Color Grammar:
+     Cyan   -> Current state / Executive summary ([!abstract], [!summary], [!tldr])
+     Amber  -> Open questions, risks, and limits ([!question], [!warning], [!caution])
+     Indigo -> Roadmap and next steps   ([!todo])
+     Emerald-> Decisions, evidence, and completion    ([!tip], [!success], [!done])
+     Blue   -> Governance and reference           ([!info])
+     Violet -> Context, mental model, and example ([!note], [!example], [!quote])
+     Rose   -> Critical blocker / error           ([!danger], [!failure], [!bug])
+   -------------------------------------------------------------------------- */
+body.theme-dark .callout {
+  --sb-c-accent: #7aa2f7;
+  --sb-c-title: #a5c4ff;
+  --sb-c-bg: rgba(122, 162, 247, 0.10);
+  --sb-c-border: rgba(122, 162, 247, 0.26);
+}
+
+body.theme-light .callout {
+  --sb-c-accent: #2563eb;
+  --sb-c-title: #1d4ed8;
+  --sb-c-bg: rgba(37, 99, 235, 0.07);
+  --sb-c-border: rgba(37, 99, 235, 0.22);
+}
+
+/* 4.1 Cyan / Sky — Current state & Summary */
+body.theme-dark .callout[data-callout="abstract"],
+body.theme-dark .callout[data-callout="summary"],
+body.theme-dark .callout[data-callout="tldr"] {
+  --sb-c-accent: #38bdf8;
+  --sb-c-title: #7dd3fc;
+  --sb-c-bg: rgba(56, 189, 248, 0.10);
+  --sb-c-border: rgba(56, 189, 248, 0.28);
+}
+body.theme-light .callout[data-callout="abstract"],
+body.theme-light .callout[data-callout="summary"],
+body.theme-light .callout[data-callout="tldr"] {
+  --sb-c-accent: #0284c7;
+  --sb-c-title: #0369a1;
+  --sb-c-bg: rgba(2, 132, 199, 0.08);
+  --sb-c-border: rgba(2, 132, 199, 0.24);
+}
+
+/* 4.2 Amber / Orange — Open questions, risks, and pitfalls */
+body.theme-dark .callout[data-callout="question"],
+body.theme-dark .callout[data-callout="help"],
+body.theme-dark .callout[data-callout="faq"],
+body.theme-dark .callout[data-callout="warning"],
+body.theme-dark .callout[data-callout="caution"],
+body.theme-dark .callout[data-callout="attention"] {
+  --sb-c-accent: #f59e0b;
+  --sb-c-title: #fbbf24;
+  --sb-c-bg: rgba(245, 158, 11, 0.10);
+  --sb-c-border: rgba(245, 158, 11, 0.28);
+}
+body.theme-light .callout[data-callout="question"],
+body.theme-light .callout[data-callout="help"],
+body.theme-light .callout[data-callout="faq"],
+body.theme-light .callout[data-callout="warning"],
+body.theme-light .callout[data-callout="caution"],
+body.theme-light .callout[data-callout="attention"] {
+  --sb-c-accent: #d97706;
+  --sb-c-title: #b45309;
+  --sb-c-bg: rgba(217, 119, 6, 0.08);
+  --sb-c-border: rgba(217, 119, 6, 0.25);
+}
+
+/* 4.3 Indigo — Action, roadmap, and next steps */
+body.theme-dark .callout[data-callout="todo"] {
+  --sb-c-accent: #818cf8;
+  --sb-c-title: #a5b4fc;
+  --sb-c-bg: rgba(129, 140, 248, 0.11);
+  --sb-c-border: rgba(129, 140, 248, 0.30);
+}
+body.theme-light .callout[data-callout="todo"] {
+  --sb-c-accent: #4f46e5;
+  --sb-c-title: #4338ca;
+  --sb-c-bg: rgba(79, 70, 229, 0.07);
+  --sb-c-border: rgba(79, 70, 229, 0.24);
+}
+
+/* 4.4 Emerald — Decisions, evidence, and achievements */
+body.theme-dark .callout[data-callout="tip"],
+body.theme-dark .callout[data-callout="hint"],
+body.theme-dark .callout[data-callout="important"],
+body.theme-dark .callout[data-callout="success"],
+body.theme-dark .callout[data-callout="check"],
+body.theme-dark .callout[data-callout="done"] {
+  --sb-c-accent: #34d399;
+  --sb-c-title: #6ee7b7;
+  --sb-c-bg: rgba(52, 211, 153, 0.10);
+  --sb-c-border: rgba(52, 211, 153, 0.28);
+}
+body.theme-light .callout[data-callout="tip"],
+body.theme-light .callout[data-callout="hint"],
+body.theme-light .callout[data-callout="important"],
+body.theme-light .callout[data-callout="success"],
+body.theme-light .callout[data-callout="check"],
+body.theme-light .callout[data-callout="done"] {
+  --sb-c-accent: #059669;
+  --sb-c-title: #047857;
+  --sb-c-bg: rgba(5, 150, 105, 0.08);
+  --sb-c-border: rgba(5, 150, 105, 0.24);
+}
+
+/* 4.5 Cobalt Blue — Governance and structured info */
+body.theme-dark .callout[data-callout="info"] {
+  --sb-c-accent: #60a5fa;
+  --sb-c-title: #93c5fd;
+  --sb-c-bg: rgba(96, 165, 250, 0.10);
+  --sb-c-border: rgba(96, 165, 250, 0.28);
+}
+body.theme-light .callout[data-callout="info"] {
+  --sb-c-accent: #2563eb;
+  --sb-c-title: #1d4ed8;
+  --sb-c-bg: rgba(37, 99, 235, 0.07);
+  --sb-c-border: rgba(37, 99, 235, 0.24);
+}
+
+/* 4.6 Violet — Context, operating model, examples, and quotes */
+body.theme-dark .callout[data-callout="note"],
+body.theme-dark .callout[data-callout="example"],
+body.theme-dark .callout[data-callout="quote"],
+body.theme-dark .callout[data-callout="cite"] {
+  --sb-c-accent: #c084fc;
+  --sb-c-title: #d8b4fe;
+  --sb-c-bg: rgba(192, 132, 252, 0.10);
+  --sb-c-border: rgba(192, 132, 252, 0.28);
+}
+body.theme-light .callout[data-callout="note"],
+body.theme-light .callout[data-callout="example"],
+body.theme-light .callout[data-callout="quote"],
+body.theme-light .callout[data-callout="cite"] {
+  --sb-c-accent: #7c3aed;
+  --sb-c-title: #6d28d9;
+  --sb-c-bg: rgba(124, 58, 237, 0.07);
+  --sb-c-border: rgba(124, 58, 237, 0.22);
+}
+
+/* 4.7 Rose / Coral — Critical blocker, error, or severe warning */
+body.theme-dark .callout[data-callout="danger"],
+body.theme-dark .callout[data-callout="error"],
+body.theme-dark .callout[data-callout="failure"],
+body.theme-dark .callout[data-callout="fail"],
+body.theme-dark .callout[data-callout="missing"],
+body.theme-dark .callout[data-callout="bug"] {
+  --sb-c-accent: #fb7185;
+  --sb-c-title: #fda4af;
+  --sb-c-bg: rgba(251, 113, 133, 0.11);
+  --sb-c-border: rgba(251, 113, 133, 0.30);
+}
+body.theme-light .callout[data-callout="danger"],
+body.theme-light .callout[data-callout="error"],
+body.theme-light .callout[data-callout="failure"],
+body.theme-light .callout[data-callout="fail"],
+body.theme-light .callout[data-callout="missing"],
+body.theme-light .callout[data-callout="bug"] {
+  --sb-c-accent: #e11d48;
+  --sb-c-title: #be123c;
+  --sb-c-bg: rgba(225, 29, 72, 0.08);
+  --sb-c-border: rgba(225, 29, 72, 0.24);
+}
+
+/* Base Callout Card geometry & guaranteed paint */
+.callout {
+  mix-blend-mode: normal !important;
+  border-radius: 12px !important;
+  border-top: 1px solid var(--sb-c-border) !important;
+  border-right: 1px solid var(--sb-c-border) !important;
+  border-bottom: 1px solid var(--sb-c-border) !important;
+  border-left: 4px solid var(--sb-c-accent) !important;
+  background-color: var(--sb-c-bg) !important;
+  padding: 14px 18px !important;
+  margin: 1rem 0 !important;
+  box-shadow: var(--sb-shadow);
+}
+
+.callout .callout-title {
+  color: var(--sb-c-title) !important;
+  font-weight: 680 !important;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+  gap: 8px;
+  align-items: center;
+}
+
+.callout .callout-icon svg {
+  color: var(--sb-c-accent) !important;
+  stroke: var(--sb-c-accent) !important;
+}
+
+.callout .callout-content {
+  margin-top: 8px;
+  color: var(--text-normal);
+}
+
+.callout .callout-content > p:last-child,
+.callout .callout-content > ul:last-child,
+.callout .callout-content > ol:last-child {
+  margin-bottom: 0;
+}
+
+/* 4.8 Compact Navigation Pill Strip via [!nav] (Home.md) */
+.callout[data-callout="nav"] {
+  border-top: 1px solid var(--sb-card-border) !important;
+  border-right: 1px solid var(--sb-card-border) !important;
+  border-bottom: 1px solid var(--sb-card-border) !important;
+  border-left: 1px solid var(--sb-card-border) !important;
+  background-color: var(--sb-card-bg) !important;
+  padding: 11px 14px !important;
+  margin: 0.5rem 0 1.4rem 0 !important;
+  box-shadow: none;
+}
+
+.callout[data-callout="nav"] .callout-title {
+  display: none !important;
+}
+
+.callout[data-callout="nav"] .callout-content {
+  margin-top: 0;
+}
+
+.callout[data-callout="nav"] .callout-content p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+
+.callout[data-callout="nav"] a.internal-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background-color: var(--sb-nav-pill-bg);
+  border: 1px solid var(--sb-card-border);
+  color: var(--text-normal);
+  font-size: 0.85rem;
+  font-weight: 560;
+  text-decoration: none !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.callout[data-callout="nav"] a.internal-link:hover {
+  background-color: rgba(122, 162, 247, 0.18);
+  border-color: var(--text-accent);
+  color: var(--text-accent-hover);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   5. Clean Elevated Markdown Tables
+   -------------------------------------------------------------------------- */
+.markdown-rendered table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--sb-card-border);
+  border-radius: 11px;
+  overflow: hidden;
+  margin: 1.05rem 0;
+  background: var(--sb-card-bg);
+  box-shadow: var(--sb-shadow);
+}
+
+.markdown-rendered thead th {
+  background: var(--sb-table-head-bg);
+  color: var(--sb-table-head-color);
+  font-size: 0.80rem;
+  font-weight: 680;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--sb-card-border);
+  text-align: left;
+}
+
+.markdown-rendered tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  vertical-align: top;
+}
+
+.markdown-rendered tbody tr:hover td {
+  background-color: var(--background-modifier-hover);
+}
+
+.markdown-rendered tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. Obsidian 1.12 Bases: Quiet Toolbars, Semantic Cards & Crisp Tables
+   Note: Never override --bases-cards-line-height with a unitless number, nor
+   add padding/margin/transform to .bases-cards-item/.bases-cards-line, because
+   Obsidian Bases computes virtualized card/line pixel heights from its tokens.
+   -------------------------------------------------------------------------- */
+.bases-view {
+  --bases-cards-background: var(--sb-card-bg);
+  --bases-cards-border-width: 1px;
+  --bases-table-font-size: 0.9rem;
+  --bases-header-height: 36px;
+}
+
+/* Flush alignment for embedded Bases inside dashboards: match exact text column */
+.dashboard .cm-embed-block:has(.bases-embed),
+.dashboard .bases-embed,
+.dashboard .bases-view {
+  width: 100% !important;
+  max-width: var(--line-width) !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+  transform: none !important;
+}
+
+/* Left Sidebar Semantic Domain Accents (01 Professional / 02 Personal / 03 Learning) */
+body.theme-dark .nav-folder-title[data-path="01 Professional"] {
+  color: #7dd3fc !important;
+  font-weight: 650;
+}
+body.theme-dark .nav-folder-title[data-path="02 Personal"] {
+  color: #d8b4fe !important;
+  font-weight: 650;
+}
+body.theme-dark .nav-folder-title[data-path="03 Learning"] {
+  color: #6ee7b7 !important;
+  font-weight: 650;
+}
+body.theme-dark .nav-folder-title[data-path="04 Daily"] {
+  color: #a5b4fc !important;
+  font-weight: 600;
+}
+body.theme-dark .nav-folder-title[data-path="05 Inbox"] {
+  color: #fbbf24 !important;
+  font-weight: 600;
+}
+body.theme-light .nav-folder-title[data-path="01 Professional"] {
+  color: #0369a1 !important;
+  font-weight: 650;
+}
+body.theme-light .nav-folder-title[data-path="02 Personal"] {
+  color: #6d28d9 !important;
+  font-weight: 650;
+}
+body.theme-light .nav-folder-title[data-path="03 Learning"] {
+  color: #047857 !important;
+  font-weight: 650;
+}
+body.theme-dark .nav-folder-title[data-path="99 System"],
+body.theme-dark .nav-folder-title[data-path="scripts"],
+body.theme-dark .nav-file-title[data-path="AGENTS.md"],
+body.theme-dark .nav-file-title[data-path="USER-GUIDE.md"],
+body.theme-light .nav-folder-title[data-path="99 System"],
+body.theme-light .nav-folder-title[data-path="scripts"],
+body.theme-light .nav-file-title[data-path="AGENTS.md"],
+body.theme-light .nav-file-title[data-path="USER-GUIDE.md"] {
+  opacity: 0.58;
+}
+
+/* Keep embedded Bases chrome calm: reveal full toolbar only on hover/focus */
+.bases-embed .bases-header {
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+.bases-embed .bases-header .bases-toolbar {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.bases-embed:hover .bases-header .bases-toolbar,
+.bases-embed:focus-within .bases-header .bases-toolbar {
+  opacity: 1;
+}
+
+/* Elevated Base Cards (zero layout shift: inset top accent + shadow only) */
+.bases-cards-item {
+  background-color: var(--sb-card-bg) !important;
+  border: 1px solid var(--sb-card-border) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 3px 0 0 var(--sb-card-accent-top), var(--sb-shadow) !important;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bases-cards-item:hover {
+  background-color: var(--sb-card-hover) !important;
+  border-color: var(--text-accent) !important;
+  box-shadow: inset 0 3px 0 0 var(--text-accent), var(--sb-shadow-hover) !important;
+}
+
+/* Domain Color Coding for Cards: Professional (Cyan-Blue) vs Personal (Violet) vs Ideas (Amber) */
+body.theme-dark .internal-embed[src*="Tasks.base#Professional"] .bases-cards-item,
+body.theme-dark .internal-embed[alt*="Tasks.base#Professional"] .bases-cards-item,
+body.theme-dark .internal-embed[src*="Projects.base#Professional"] .bases-cards-item,
+body.theme-dark .internal-embed[alt*="Projects.base#Professional"] .bases-cards-item,
+body.theme-dark .bases-cards-item:has(a[data-href*="Professional/"]) {
+  background-color: rgba(56, 189, 248, 0.085) !important;
+  border-color: rgba(56, 189, 248, 0.30) !important;
+  box-shadow: inset 0 3px 0 0 #38bdf8, var(--sb-shadow) !important;
+}
+
+body.theme-dark .internal-embed[src*="Tasks.base#Professional"] .bases-cards-item:hover,
+body.theme-dark .internal-embed[alt*="Tasks.base#Professional"] .bases-cards-item:hover,
+body.theme-dark .internal-embed[src*="Projects.base#Professional"] .bases-cards-item:hover,
+body.theme-dark .internal-embed[alt*="Projects.base#Professional"] .bases-cards-item:hover,
+body.theme-dark .bases-cards-item:has(a[data-href*="Professional/"]):hover {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: inset 0 3px 0 0 #7dd3fc, var(--sb-shadow-hover) !important;
+}
+
+body.theme-dark .internal-embed[src*="Tasks.base#Personal"] .bases-cards-item,
+body.theme-dark .internal-embed[alt*="Tasks.base#Personal"] .bases-cards-item,
+body.theme-dark .internal-embed[src*="Projects.base#Personal"] .bases-cards-item,
+body.theme-dark .internal-embed[alt*="Projects.base#Personal"] .bases-cards-item,
+body.theme-dark .bases-cards-item:has(a[data-href*="Personal/"]) {
+  background-color: rgba(192, 132, 252, 0.085) !important;
+  border-color: rgba(192, 132, 252, 0.30) !important;
+  box-shadow: inset 0 3px 0 0 #c084fc, var(--sb-shadow) !important;
+}
+
+body.theme-dark .internal-embed[src*="Tasks.base#Personal"] .bases-cards-item:hover,
+body.theme-dark .internal-embed[alt*="Tasks.base#Personal"] .bases-cards-item:hover,
+body.theme-dark .internal-embed[src*="Projects.base#Personal"] .bases-cards-item:hover,
+body.theme-dark .internal-embed[alt*="Projects.base#Personal"] .bases-cards-item:hover,
+body.theme-dark .bases-cards-item:has(a[data-href*="Personal/"]):hover {
+  background-color: rgba(192, 132, 252, 0.14) !important;
+  border-color: #c084fc !important;
+  box-shadow: inset 0 3px 0 0 #d8b4fe, var(--sb-shadow-hover) !important;
+}
+
+body.theme-dark .internal-embed[src*="Projects.base#Ideas"] .bases-cards-item,
+body.theme-dark .internal-embed[alt*="Projects.base#Ideas"] .bases-cards-item,
+body.theme-dark .bases-cards-item:has(a[data-href*="Ideas/"]) {
+  background-color: rgba(245, 158, 11, 0.075) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  box-shadow: inset 0 3px 0 0 #f59e0b, var(--sb-shadow) !important;
+}
+
+body.theme-dark .internal-embed[src*="Projects.base#Ideas"] .bases-cards-item:hover,
+body.theme-dark .internal-embed[alt*="Projects.base#Ideas"] .bases-cards-item:hover,
+body.theme-dark .bases-cards-item:has(a[data-href*="Ideas/"]):hover {
+  background-color: rgba(245, 158, 11, 0.13) !important;
+  border-color: #f59e0b !important;
+  box-shadow: inset 0 3px 0 0 #fbbf24, var(--sb-shadow-hover) !important;
+}
+
+/* Light mode domain cards */
+body.theme-light .internal-embed[src*="Tasks.base#Professional"] .bases-cards-item,
+body.theme-light .internal-embed[src*="Projects.base#Professional"] .bases-cards-item,
+body.theme-light .bases-cards-item:has(a[data-href*="Professional/"]) {
+  background-color: rgba(2, 132, 199, 0.06) !important;
+  border-color: rgba(2, 132, 199, 0.28) !important;
+  box-shadow: inset 0 3px 0 0 #0284c7, var(--sb-shadow) !important;
+}
+
+body.theme-light .internal-embed[src*="Tasks.base#Personal"] .bases-cards-item,
+body.theme-light .internal-embed[src*="Projects.base#Personal"] .bases-cards-item,
+body.theme-light .bases-cards-item:has(a[data-href*="Personal/"]) {
+  background-color: rgba(124, 58, 237, 0.06) !important;
+  border-color: rgba(124, 58, 237, 0.26) !important;
+  box-shadow: inset 0 3px 0 0 #7c3aed, var(--sb-shadow) !important;
+}
+
+body.theme-light .internal-embed[src*="Projects.base#Ideas"] .bases-cards-item,
+body.theme-light .bases-cards-item:has(a[data-href*="Ideas/"]) {
+  background-color: rgba(217, 119, 6, 0.06) !important;
+  border-color: rgba(217, 119, 6, 0.26) !important;
+  box-shadow: inset 0 3px 0 0 #d97706, var(--sb-shadow) !important;
+}
+
+.bases-cards-property.mod-title,
+.bases-cards-item .bases-cards-line:first-child {
+  color: var(--h1-color);
+  font-weight: 650;
+}
+
+.bases-cards-label {
+  color: var(--text-faint) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Clean Base Tables */
+.bases-table-header {
+  font-size: 0.77rem !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sb-table-head-color) !important;
+  background-color: var(--sb-table-head-bg) !important;
+}
+
+.bases-tr:hover {
+  background-color: var(--background-modifier-hover) !important;
+}
+
+/* Crisp Emerald Checkboxes for 1-click Task Completion */
+input[type="checkbox"] {
+  border-radius: 5px !important;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--checkbox-color) !important;
+}
+
+input[type="checkbox"]:checked {
+  background-color: var(--checkbox-color) !important;
+  border-color: var(--checkbox-color) !important;
+}
+
+/* Subtle metadata properties block */
+.metadata-container {
+  margin-bottom: 1.2rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: rgba(122, 162, 247, 0.035);
+  border: 1px solid var(--background-modifier-border);
+}

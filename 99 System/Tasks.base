@@ -1,0 +1,243 @@
+filters:
+  and:
+    - or:
+        - file.inFolder("01 Professional/Tasks")
+        - file.inFolder("02 Personal/Tasks")
+    - file.ext == "md"
+    - note.type == "task"
+formulas:
+  timeline: 'if(due_date, if((due_date - today()).days.round() < 0, "🔴 Overdue (" + (due_date - today()).days.round() + "d)", if((due_date - today()).days.round() == 0, "🟠 Today", if((due_date - today()).days.round() <= 3, "🟡 In " + (due_date - today()).days.round() + "d", "📅 In " + (due_date - today()).days.round() + "d"))), "—")'
+  priority_badge: 'if(priority == "P1", "🔴 P1 · High", if(priority == "P2", "🟡 P2 · Medium", if(priority == "P3", "⚪ P3 · Low", "")))'
+  status_badge: 'if(done == true || status == "done", "✅ Done", if(status == "in_focus", "🎯 In Focus", if(status == "waiting", "🚧 Waiting", if(status == "todo", "📋 Todo", status))))'
+  scope_badge: 'if(scope == "work", "💼 Work", if(scope == "study", "📚 Study", if(scope == "personal", "⚡ Personal", scope)))'
+properties:
+  note.done:
+    displayName: "✓"
+  file.name:
+    displayName: Task
+  note.status:
+    displayName: Status
+  note.priority:
+    displayName: Priority
+  note.scope:
+    displayName: Scope
+  note.project:
+    displayName: Project
+  note.due_date:
+    displayName: Due Date
+  note.completed_at:
+    displayName: Completed
+  note.updated:
+    displayName: Updated
+  formula.timeline:
+    displayName: Timeline
+  formula.priority_badge:
+    displayName: Level
+  formula.status_badge:
+    displayName: State
+  formula.scope_badge:
+    displayName: Area
+views:
+  - type: cards
+    name: In Focus
+    cardSize: 280
+    filters:
+      and:
+        - note.done != true
+        - note.status == "in_focus"
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - file.name
+      - note.done
+      - formula.priority_badge
+      - formula.timeline
+      - formula.scope_badge
+      - note.project
+  - type: cards
+    name: Professional
+    cardSize: 280
+    filters:
+      and:
+        - note.done != true
+        - note.scope == "work"
+        - note.status != "done"
+        - note.status != "dropped"
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - file.name
+      - note.done
+      - formula.status_badge
+      - formula.priority_badge
+      - formula.timeline
+      - note.project
+  - type: cards
+    name: Personal
+    cardSize: 280
+    filters:
+      and:
+        - note.done != true
+        - note.scope != "work"
+        - note.status != "done"
+        - note.status != "dropped"
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - file.name
+      - note.done
+      - formula.status_badge
+      - formula.priority_badge
+      - formula.timeline
+      - formula.scope_badge
+      - note.project
+  - type: table
+    name: Pending
+    filters:
+      and:
+        - note.done != true
+        - note.status != "in_focus"
+        - note.status != "done"
+        - note.status != "dropped"
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - note.done
+      - file.name
+      - note.status
+      - formula.priority_badge
+      - formula.timeline
+      - note.due_date
+      - note.project
+      - formula.scope_badge
+  - type: cards
+    name: Board
+    cardSize: 280
+    filters:
+      and:
+        - note.done != true
+        - note.status != "done"
+        - note.status != "dropped"
+    groupBy:
+      property: note.status
+      direction: ASC
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - file.name
+      - note.done
+      - formula.priority_badge
+      - formula.timeline
+      - formula.scope_badge
+      - note.project
+  - type: table
+    name: For Project
+    filters:
+      and:
+        - note.done != true
+        - note.status != "done"
+        - note.status != "dropped"
+        - file.hasLink(this.file)
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - note.done
+      - file.name
+      - note.status
+      - formula.priority_badge
+      - formula.timeline
+  - type: table
+    name: Active
+    filters:
+      and:
+        - note.done != true
+        - note.status != "done"
+        - note.status != "dropped"
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - note.done
+      - file.name
+      - note.status
+      - note.priority
+      - formula.timeline
+      - note.due_date
+      - note.project
+      - formula.scope_badge
+  - type: table
+    name: By Project
+    filters:
+      and:
+        - note.done != true
+        - note.status != "done"
+        - note.status != "dropped"
+    groupBy:
+      property: note.project
+      direction: ASC
+    sort:
+      - property: note.priority
+        direction: ASC
+      - property: note.due_date
+        direction: ASC
+    order:
+      - note.done
+      - file.name
+      - note.status
+      - formula.priority_badge
+      - formula.timeline
+      - note.due_date
+      - formula.scope_badge
+  - type: table
+    name: Waiting
+    filters:
+      and:
+        - note.done != true
+        - note.status == "waiting"
+    sort:
+      - property: note.updated
+        direction: ASC
+    order:
+      - note.done
+      - file.name
+      - formula.priority_badge
+      - note.project
+      - note.due_date
+      - note.updated
+  - type: table
+    name: Completed
+    filters:
+      or:
+        - note.done == true
+        - note.status == "done"
+    sort:
+      - property: note.completed_at
+        direction: DESC
+      - property: note.updated
+        direction: DESC
+    order:
+      - note.done
+      - file.name
+      - note.project
+      - formula.scope_badge
+      - note.completed_at

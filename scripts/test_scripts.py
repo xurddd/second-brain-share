@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for verify_vault.py and index_vault.py."""
+"""Unit tests for verify_vault.py and index_vault.py (01-99 domain architecture)."""
 
 from __future__ import annotations
 
@@ -13,14 +13,26 @@ from verify_vault import parse_frontmatter, verify
 
 class VaultScriptsTest(unittest.TestCase):
     def make_vault(self, tmp: Path) -> None:
-        for folder in ("Tasks", "Projects", "Knowledge", "Sources", "Daily", "Inbox", "System"):
+        for folder in (
+            "01 Professional/Projects",
+            "01 Professional/Tasks",
+            "01 Professional/Info",
+            "02 Personal/Projects",
+            "02 Personal/Ideas",
+            "02 Personal/Tasks",
+            "03 Learning/Knowledge",
+            "03 Learning/Sources",
+            "04 Daily",
+            "05 Inbox",
+            "99 System/Templates",
+        ):
             (tmp / folder).mkdir(parents=True, exist_ok=True)
 
     def test_mixed_quote_date_comparison(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             self.make_vault(root)
-            (root / "Knowledge" / "Topic.md").write_text(
+            (root / "03 Learning/Knowledge/Topic.md").write_text(
                 '---\ntype: knowledge\nareas:\n  - Machine Learning\ncreated: 2026-11-02\nupdated: "2026-12-02"\nlearning_status: unassessed\nintent: reference\n---\n\n# Topic\n',
                 encoding="utf-8",
             )
@@ -32,7 +44,7 @@ class VaultScriptsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             self.make_vault(root)
-            (root / "Knowledge" / "Topic.md").write_text(
+            (root / "03 Learning/Knowledge/Topic.md").write_text(
                 '---\ntype: knowledge\nareas: [ML]\ncreated: "2026-12-10"\nupdated: 2026-12-01\nlearning_status: unassessed\nintent: reference\n---\n\n# Topic\n',
                 encoding="utf-8",
             )
@@ -43,11 +55,11 @@ class VaultScriptsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             self.make_vault(root)
-            (root / "Knowledge" / "Target.md").write_text(
+            (root / "03 Learning/Knowledge/Target.md").write_text(
                 "---\ntype: knowledge\nareas: [ML]\ncreated: 2026-12-01\nupdated: 2026-12-01\nlearning_status: unassessed\nintent: reference\n---\n\n# Target\n\n## Real Section\nBody.\n",
                 encoding="utf-8",
             )
-            (root / "Knowledge" / "Origin.md").write_text(
+            (root / "03 Learning/Knowledge/Origin.md").write_text(
                 "---\ntype: knowledge\nareas: [ML]\ncreated: 2026-12-01\nupdated: 2026-12-01\nlearning_status: unassessed\nintent: reference\n---\n\n# Origin\n\n[[Target#Real Section]] and [[Target\\|Table Alias]] and [[Target#Missing]].\n",
                 encoding="utf-8",
             )
@@ -60,15 +72,15 @@ class VaultScriptsTest(unittest.TestCase):
             root = Path(td)
             self.make_vault(root)
             for i in range(4):
-                (root / "Tasks" / f"Task {i}.md").write_text(
-                    f"---\ntype: task\nstatus: in_focus\npriority: P1\nscope: work\ncreated: 2026-12-12\nupdated: 2026-12-12\n---\n\n# Task {i}\n",
+                (root / f"01 Professional/Tasks/Task {i}.md").write_text(
+                    f"---\ntype: task\ndone: false\nstatus: in_focus\npriority: P1\nscope: work\ncreated: 2026-12-12\nupdated: 2026-12-12\n---\n\n# Task {i}\n",
                     encoding="utf-8",
                 )
-            (root / "Knowledge" / "A.md").write_text(
+            (root / "03 Learning/Knowledge/A.md").write_text(
                 "---\ntype: knowledge\nareas: [Machine-Learning]\ncreated: 2026-12-12\nupdated: 2026-12-12\nlearning_status: unassessed\nintent: reference\n---\n\n# A\n",
                 encoding="utf-8",
             )
-            (root / "Knowledge" / "B.md").write_text(
+            (root / "03 Learning/Knowledge/B.md").write_text(
                 "---\ntype: knowledge\nareas: [Machine Learning]\ncreated: 2026-12-12\nupdated: 2026-12-12\nlearning_status: unassessed\nintent: reference\n---\n\n# B\n",
                 encoding="utf-8",
             )
@@ -81,11 +93,11 @@ class VaultScriptsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             self.make_vault(root)
-            (root / "Knowledge" / "Concept.md").write_text(
+            (root / "03 Learning/Knowledge/Concept.md").write_text(
                 "---\ntype: knowledge\nareas: [ML]\ncreated: 2026-12-12\nupdated: 2026-12-12\nlearning_status: demonstrated\nintent: learn\n---\n\n# Concept\n",
                 encoding="utf-8",
             )
-            (root / "Projects" / "Child.md").write_text(
+            (root / "02 Personal/Projects/Child.md").write_text(
                 "---\ntype: project\nrole: application\nproject: Ghost\nscope: study\nareas: [ML]\ncreated: 2026-12-12\nupdated: 2026-12-12\nproject_status: active\n---\n\n# Child\n",
                 encoding="utf-8",
             )
@@ -93,11 +105,50 @@ class VaultScriptsTest(unittest.TestCase):
             self.assertTrue(any("Learning Evidence" in e for e in errors))
             self.assertTrue(any("referenced project does not exist" in e for e in errors))
 
+    def test_domain_folder_scope_and_ideas_consistency(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self.make_vault(root)
+            (root / "01 Professional/Projects/BadWork.md").write_text(
+                "---\ntype: project\nscope: personal\nareas: [ML]\ncreated: 2026-12-23\nupdated: 2026-12-23\nproject_status: active\n---\n\n# BadWork\n",
+                encoding="utf-8",
+            )
+            (root / "02 Personal/Tasks/BadTask.md").write_text(
+                "---\ntype: task\ndone: false\nstatus: todo\npriority: P2\nscope: work\ncreated: 2026-12-23\nupdated: 2026-12-23\n---\n\n# BadTask\n",
+                encoding="utf-8",
+            )
+            (root / "02 Personal/Ideas/Promoted.md").write_text(
+                "---\ntype: project\nscope: personal\nareas: [ML]\ncreated: 2026-12-23\nupdated: 2026-12-23\nproject_status: active\n---\n\n# Promoted\n",
+                encoding="utf-8",
+            )
+            errors, warnings, _ = verify(root)
+            self.assertTrue(any("01 Professional/ must have scope: work" in e for e in errors))
+            self.assertTrue(any("02 Personal/Tasks/ cannot have scope: work" in e for e in errors))
+            self.assertTrue(any("move to 02 Personal/Projects/" in w for w in warnings))
+
+    def test_manual_done_checkbox_sync_and_wip(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self.make_vault(root)
+            for i in range(3):
+                (root / f"01 Professional/Tasks/Active {i}.md").write_text(
+                    f"---\ntype: task\ndone: false\nstatus: in_focus\npriority: P1\nscope: work\ncreated: 2026-12-23\nupdated: 2026-12-23\n---\n\n# Active {i}\n",
+                    encoding="utf-8",
+                )
+            (root / "02 Personal/Tasks/ManualDone.md").write_text(
+                "---\ntype: task\ndone: true\nstatus: in_focus\npriority: P1\nscope: personal\ncreated: 2026-12-23\nupdated: 2026-12-23\n---\n\n# ManualDone\n",
+                encoding="utf-8",
+            )
+            errors, warnings, _ = verify(root)
+            self.assertEqual(errors, [])
+            self.assertFalse(any("WIP limit exceeded" in w for w in warnings))
+            self.assertTrue(any("manually ticked done: true" in w for w in warnings))
+
     def test_indexer_is_idempotent(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             self.make_vault(root)
-            (root / "Knowledge" / "Concept.md").write_text(
+            (root / "03 Learning/Knowledge/Concept.md").write_text(
                 "---\ntype: knowledge\nareas: [ML]\ncreated: 2026-12-12\nupdated: 2026-12-12\nlearning_status: unassessed\nintent: reference\n---\n\n# Concept\n\nShort summary of the concept.\n",
                 encoding="utf-8",
             )
