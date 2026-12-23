@@ -35,7 +35,7 @@ You speak or type naturally to your AI agent — or tick ✓ checkboxes in Obsid
 
 ### 1. Clone or download this template
 ```bash
-git clone https://github.com/JorgeSerranoHdz/second-brain-share.git My-Second-Brain
+git clone https://github.com/xurddd/second-brain-share.git My-Second-Brain
 cd My-Second-Brain
 ```
 *(If you want a fresh private vault, remove the `.git` folder after cloning, or point it to your own private repo / Obsidian Sync.)*
